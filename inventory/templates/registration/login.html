@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Connexion - MyTV Channel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/tv_main.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <style>
+      @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+      body, h1, h2, h3, h4, h5, h6, input, button {
+          font-family: 'Roboto', sans-serif !important;
+      }
+      .login-container {
+          max-width: 450px;
+          margin: 100px auto;
+          background: white;
+          padding: 30px;
+          border-radius: 5px;
+          box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      }
+      body {
+          background-color: #f0f2f5;
+      }
+  </style>
+</head>
+<body>
+  <div id="main-wrapper">
+    <div class="navbar navbar-inverse" role="navigation">
+      <div class="navbar-header text-center" style="width: 100%; margin-top: 5px;">
+        <div class="logo" style="display: inline-block;">
+            <img src="{% static 'images/logo.png' %}" alt="MyTV Channel" style="height: 50px;">
+        </div>
+      </div>   
+    </div>
+    <div class="container">
+      <div class="login-container">
+          <h3 class="text-center mb-4"><i class="fa fa-lock"></i> Connexion</h3>
+          
+          {% if form.errors %}
+          <div class="alert alert-danger text-center">Identifiant ou mot de passe incorrect.</div>
+          {% endif %}
+
+          <form class="form-horizontal tv-signin-form" role="form" action="{% url 'login' %}" method="post">
+            {% csrf_token %}
+            <div class="form-group">
+              <div class="col-md-12">
+                <label for="username" class="control-label">Nom d'utilisateur</label>
+                <input type="text" class="form-control" name="username" id="username" placeholder="Entrez votre identifiant" required>
+              </div>              
+            </div>
+            <div class="form-group">
+              <div class="col-md-12">
+                <label for="password" class="control-label">Mot de passe</label>
+                <input type="password" class="form-control" name="password" id="password" placeholder="Entrez votre mot de passe" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <div class="col-md-12">
+                  <input type="hidden" name="next" value="{{ next|default:'/' }}">
+                  <button type="submit" class="btn btn-primary btn-block" style="width: 100%;">Se Connecter</button>
+              </div>
+            </div>
+          </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

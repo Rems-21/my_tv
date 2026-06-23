@@ -1,0 +1,181 @@
+{% extends 'inventory/base.html' %}
+
+{% block page_title %}Maintenances{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 margin-bottom-30">
+        {% if request.user.role != 'TECH_MANAGER' %}
+        <button type="button" class="btn btn-success" data-toggle="modal" data-target="#addMaintenanceModal">
+            <i class="fa fa-plus"></i> Enregistrer une Maintenance
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Ajout Maintenance -->
+<div class="modal fade" id="addMaintenanceModal" tabindex="-1" role="dialog" aria-labelledby="addMaintenanceModalLabel">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <form method="post" action="{% url 'maintenance_list' %}">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <h4 class="modal-title" id="addMaintenanceModalLabel">Enregistrer une Maintenance</h4>
+          </div>
+          <div class="modal-body">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group {% if field.errors %}has-error{% endif %}">
+                    <label class="control-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                    <span class="help-block">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Enregistrer</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Historique des Maintenances</div>
+            <div class="panel-body">
+                <div class="table-responsive">
+<table class="table table-striped table-hover table-bordered data-table">
+                    <thead>
+                        <tr>
+                            <th>Matériel</th>
+                            <th>Type</th>
+                            <th>Date Prévue</th>
+                            <th>Date Exécution</th>
+                            <th>Durée</th>
+                            <th>Coût</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for maintenance in maintenances %}
+                        <tr>
+                            <td>{{ maintenance.equipment.designation }} ({{ maintenance.equipment.reference }})</td>
+                            <td>
+                                {% if maintenance.maintenance_type == 'PREVENTIVE' %}
+                                    <span class="label label-info">Préventive</span>
+                                {% else %}
+                                    <span class="label label-danger">Corrective</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ maintenance.date_planned|default:"-" }}</td>
+                            <td>
+                                {% if not maintenance.date_executed %}
+                                    <span class="label label-warning">En cours</span>
+                                {% else %}
+                                    <span class="label label-success">Terminée le {{ maintenance.date_executed|date:"d/m/Y" }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ maintenance.duration_hours|default:"-" }} h</td>
+                            <td>{{ maintenance.cost }} FCFA</td>
+                            <td>
+                                {% if not maintenance.date_executed %}
+                                <button type="button" class="btn btn-sm btn-success" data-toggle="modal" data-target="#completeModal{{ maintenance.pk }}" title="Marquer comme effectuée">
+                                    <i class="fa fa-check"></i>
+                                </button>
+                                
+                                <!-- Modal de Clôture -->
+                                <div class="modal fade" id="completeModal{{ maintenance.pk }}" tabindex="-1" role="dialog">
+                                  <div class="modal-dialog modal-sm" role="document">
+                                    <div class="modal-content">
+                                      <form method="post" action="{% url 'maintenance_complete' maintenance.pk %}">
+                                          {% csrf_token %}
+                                          <div class="modal-header">
+                                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                            <h4 class="modal-title">Clôturer l'intervention</h4>
+                                          </div>
+                                          <div class="modal-body text-left">
+                                                <div class="form-group">
+                                                    <label>Date d'exécution</label>
+                                                    <input type="date" name="date_executed" class="form-control" required value="{% now 'Y-m-d' %}">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Durée (heures)</label>
+                                                    <input type="number" name="duration_hours" class="form-control" placeholder="Ex: 2" min="1">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Coût (FCFA)</label>
+                                                    <input type="number" name="cost" class="form-control" value="0" min="0" step="0.01">
+                                                </div>
+                                          </div>
+                                          <div class="modal-footer">
+                                            <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                                            <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Valider</button>
+                                          </div>
+                                      </form>
+                                    </div>
+                                  </div>
+                                </div>
+                                {% endif %}
+                                
+                                <button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#detailModal{{ maintenance.pk }}" title="Voir les détails"><i class="fa fa-eye"></i></button>
+                                
+                                <!-- Modal de Détails -->
+                                <div class="modal fade" id="detailModal{{ maintenance.pk }}" tabindex="-1" role="dialog">
+                                  <div class="modal-dialog" role="document">
+                                    <div class="modal-content">
+                                      <div class="modal-header">
+                                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                        <h4 class="modal-title">Détails de l'intervention</h4>
+                                      </div>
+                                      <div class="modal-body text-left">
+                                        <p><strong>Équipement :</strong> {{ maintenance.equipment }}</p>
+                                        <p><strong>Responsable :</strong> {{ maintenance.responsible|default:"-" }}</p>
+                                        <p><strong>Type :</strong> {{ maintenance.get_maintenance_type_display }}</p>
+                                        <p><strong>Date prévue :</strong> {{ maintenance.date_planned|date:"d/m/Y"|default:"-" }}</p>
+                                        <p><strong>Statut :</strong> {% if maintenance.date_executed %}Terminée le {{ maintenance.date_executed|date:"d/m/Y" }}{% else %}En cours{% endif %}</p>
+                                        <p><strong>Durée :</strong> {{ maintenance.duration_hours|default:"-" }} h</p>
+                                        <p><strong>Coût :</strong> {{ maintenance.cost }} FCFA</p>
+                                        <hr>
+                                        <p><strong>Description / Nature de la panne :</strong><br>{{ maintenance.description|linebreaks }}</p>
+                                      </div>
+                                      <div class="modal-footer">
+                                        <button type="button" class="btn btn-default" data-dismiss="modal">Fermer</button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                
+                                {% if not maintenance.date_executed %}
+                                <a href="{% url 'maintenance_update' maintenance.pk %}" class="btn btn-sm btn-info" title="Modifier"><i class="fa fa-edit"></i></a>
+                                <a href="{% url 'maintenance_delete' maintenance.pk %}" class="btn btn-sm btn-danger" title="Supprimer"><i class="fa fa-trash"></i></a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">Aucune maintenance enregistrée.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        {% if show_modal %}
+        $('#addMaintenanceModal').modal('show');
+        {% endif %}
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'inventory/base.html' %}
+
+{% block page_title %}Signaler une Panne{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 col-md-offset-3">
+        <div class="panel panel-danger">
+            <div class="panel-heading">
+                <h3 class="panel-title"><i class="fa fa-warning"></i> Signaler un problème</h3>
+            </div>
+            <div class="panel-body">
+                <p>Vous êtes sur le point de signaler une panne pour l'équipement suivant :</p>
+                <ul>
+                    <li><strong>Référence :</strong> {{ equipment.reference }}</li>
+                    <li><strong>Désignation :</strong> {{ equipment.designation }}</li>
+                </ul>
+                <hr>
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="form-group {% if field.errors %}has-error{% endif %}">
+                        <label class="control-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                        <span class="help-block">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    <div class="text-right">
+                        <a href="{% url 'equipment_list' %}" class="btn btn-default">Annuler</a>
+                        <button type="submit" class="btn btn-danger"><i class="fa fa-paper-plane"></i> Envoyer le signalement</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

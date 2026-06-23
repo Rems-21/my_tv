@@ -1,0 +1,87 @@
+{% extends 'inventory/base.html' %}
+
+{% block page_title %}Centre de Rapports & Exports{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="alert alert-info">
+            <i class="fa fa-info-circle"></i> Sélectionnez le rapport souhaité ci-dessous et choisissez le format d'export (PDF ou Excel).
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for config in reports_config %}
+    <div class="col-md-6 col-lg-4 margin-bottom-30">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4 class="panel-title"><i class="fa {{ config.icon }}"></i> {{ config.title }}</h4>
+            </div>
+            <div class="panel-body text-center" style="min-height: 250px;">
+                <p class="text-muted" style="margin-bottom: 20px;">{{ config.desc }}</p>
+                
+                <div style="height: 150px; margin-bottom: 5px;">
+                    <canvas id="chart-{{ config.id }}"></canvas>
+                </div>
+                <div id="legend-{{ config.id }}" style="margin-bottom: 15px; font-size: 0.85em;"></div>
+                
+                <a href="{% url 'export_report' config.id 'pdf' %}" class="btn btn-danger btn-sm" title="Exporter en PDF">
+                    <i class="fa fa-file-pdf-o"></i> PDF
+                </a>
+                <a href="{% url 'export_report' config.id 'excel' %}" class="btn btn-success btn-sm" title="Exporter en Excel">
+                    <i class="fa fa-file-excel-o"></i> Excel
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    var chartsData = {{ charts_json|safe }};
+    var colors = ["#4e73df", "#1cc88a", "#36b9cc", "#f6c23e", "#e74a3b"];
+    var highlightColors = ["#2e59d9", "#17a673", "#2c9faf", "#f4b619", "#e02d1b"];
+    
+    $(document).ready(function() {
+        Object.keys(chartsData).forEach(function(reportId) {
+            var info = chartsData[reportId];
+            var ctxElement = document.getElementById('chart-' + reportId);
+            if (ctxElement && info && info.values.length > 0) {
+                var ctx = ctxElement.getContext('2d');
+                
+                if (info.type === 'pie') {
+                    var pieData = [];
+                    var legendHtml = "";
+                    for(var i=0; i<info.values.length; i++) {
+                        pieData.push({
+                            value: info.values[i],
+                            color: colors[i % colors.length],
+                            highlight: highlightColors[i % highlightColors.length],
+                            label: info.labels[i]
+                        });
+                        legendHtml += '<span style="display:inline-block; margin-right:10px;"><span style="display:inline-block; width:10px; height:10px; background-color:' + colors[i % colors.length] + '; margin-right:5px; border-radius:2px;"></span>' + info.labels[i] + '</span>';
+                    }
+                    new Chart(ctx).Pie(pieData, {responsive: true, maintainAspectRatio: false});
+                    var legendEl = document.getElementById('legend-' + reportId);
+                    if (legendEl) legendEl.innerHTML = legendHtml;
+                } else if (info.type === 'bar') {
+                    var barData = {
+                        labels: info.labels,
+                        datasets: [{
+                            fillColor: "rgba(78, 115, 223, 0.5)",
+                            strokeColor: "rgba(78, 115, 223, 1)",
+                            highlightFill: "rgba(78, 115, 223, 0.75)",
+                            highlightStroke: "rgba(78, 115, 223, 1)",
+                            data: info.values
+                        }]
+                    };
+                    new Chart(ctx).Bar(barData, {responsive: true, maintainAspectRatio: false});
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

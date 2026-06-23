@@ -1,0 +1,184 @@
+/* Import de la police moderne Inter */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f4f7f9;
+    color: #2c3e50;
+}
+
+/* En-tête / Navbar */
+.navbar-inverse {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: none;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-inverse .logo img {
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+
+/* Menu Latéral */
+.tv-sidebar {
+    background-color: #ffffff;
+    box-shadow: 2px 0 20px rgba(0, 0, 0, 0.05);
+    border-right: none;
+}
+
+.tv-sidebar-menu > li > a {
+    color: #475569;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    margin: 5px 10px;
+    padding: 12px 20px;
+}
+
+.tv-sidebar-menu > li > a:hover,
+.tv-sidebar-menu > li.active > a {
+    background-color: #f1f5f9;
+    color: #2563eb;
+    transform: translateX(5px);
+}
+
+.tv-sidebar-menu > li.active > a {
+    background-color: #eff6ff;
+    border-left: 4px solid #2563eb;
+}
+
+/* Panneaux et Cartes (Glassmorphism / Floating style) */
+.panel {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background-color: #ffffff;
+    overflow: hidden;
+}
+
+.panel:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+}
+
+.panel-heading {
+    border-top-left-radius: 12px !important;
+    border-top-right-radius: 12px !important;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 13px;
+}
+
+/* Couleurs spécifiques des Dashboard Cards */
+.panel-primary > .panel-heading {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+}
+.panel-success > .panel-heading {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+.panel-warning > .panel-heading {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+}
+.panel-danger > .panel-heading {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+}
+
+/* Boutons */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+.btn-primary { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+.btn-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+.btn-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+.btn-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+.btn-info { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); }
+
+/* Tableaux */
+.table {
+    background-color: white;
+}
+.table > thead > tr > th {
+    border-bottom: 2px solid #e2e8f0;
+    color: #64748b;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    padding: 15px 10px;
+}
+.table > tbody > tr > td {
+    padding: 15px 10px;
+    vertical-align: middle;
+    color: #334155;
+    border-top: 1px solid #f1f5f9;
+}
+.table-striped > tbody > tr:nth-of-type(odd) {
+    background-color: #f8fafc;
+}
+.table > tbody > tr {
+    transition: background-color 0.2s ease;
+}
+.table > tbody > tr:hover {
+    background-color: #f1f5f9 !important;
+}
+
+/* Inputs & Formulaires */
+.form-control {
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    box-shadow: none;
+    padding: 10px 15px;
+    height: auto;
+    transition: all 0.3s ease;
+}
+.form-control:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+/* Labels */
+.label {
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+/* Modals */
+.modal-content {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+}
+.modal-header {
+    background-color: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+
+/* Login container specifique */
+.login-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.2);
+}

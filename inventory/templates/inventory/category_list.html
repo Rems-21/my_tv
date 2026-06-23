@@ -1,0 +1,90 @@
+{% extends 'inventory/base.html' %}
+
+{% block page_title %}Catégories{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 margin-bottom-30">
+        <button type="button" class="btn btn-success" data-toggle="modal" data-target="#addCategoryModal">
+            <i class="fa fa-plus"></i> Ajouter une Catégorie
+        </button>
+    </div>
+</div>
+
+<!-- Modal Ajout Catégorie -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1" role="dialog" aria-labelledby="addCategoryModalLabel">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <form method="post" action="{% url 'category_list' %}">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <h4 class="modal-title" id="addCategoryModalLabel">Ajouter une Catégorie</h4>
+          </div>
+          <div class="modal-body">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group {% if field.errors %}has-error{% endif %}">
+                    <label class="control-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                    <span class="help-block">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Enregistrer</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Liste des Catégories</div>
+            <div class="panel-body">
+                <div class="table-responsive">
+<table class="table table-striped table-hover table-bordered data-table">
+                    <thead>
+                        <tr>
+                            <th>Libellé</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in categories %}
+                        <tr>
+                            <td>{{ category.name }}</td>
+                            <td>{{ category.description|default:"-" }}</td>
+                            <td>
+                                <a href="{% url 'category_update' category.pk %}" class="btn btn-sm btn-info"><i class="fa fa-edit"></i> Modifier</a>
+                                <a href="{% url 'category_delete' category.pk %}" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center">Aucune catégorie enregistrée.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        {% if show_modal %}
+        $('#addCategoryModal').modal('show');
+        {% endif %}
+    });
+</script>
+{% endblock %}

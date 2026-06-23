@@ -1,0 +1,23 @@
+{% extends 'inventory/base.html' %}
+
+{% block page_title %}Confirmation de suppression{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 col-md-offset-3">
+        <div class="panel panel-danger">
+            <div class="panel-heading">Confirmer la suppression</div>
+            <div class="panel-body text-center">
+                <p>Êtes-vous sûr de vouloir supprimer <strong>{{ object_name }}</strong> ?</p>
+                <p class="text-muted"><small>Cette action est irréversible et supprimera également les données liées.</small></p>
+                
+                <form method="post" action="" class="margin-bottom-30 mt-4">
+                    {% csrf_token %}
+                    <a href="{% url back_url %}" class="btn btn-default">Annuler</a>
+                    <button type="submit" class="btn btn-danger"><i class="fa fa-trash"></i> Confirmer la suppression</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

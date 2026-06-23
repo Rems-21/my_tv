@@ -1,0 +1,166 @@
+{% extends 'inventory/base.html' %}
+
+{% block page_title %}Gestion des Équipements{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 margin-bottom-30">
+        {% if request.user.role in 'ADMIN,TECH_MANAGER' %}
+        <button type="button" class="btn btn-success" data-toggle="modal" data-target="#addEquipmentModal">
+            <i class="fa fa-plus"></i> Ajouter un équipement
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Ajout Équipement -->
+<div class="modal fade" id="addEquipmentModal" tabindex="-1" role="dialog" aria-labelledby="addEquipmentModalLabel">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <form method="post" action="{% url 'equipment_list' %}">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <h4 class="modal-title" id="addEquipmentModalLabel">Ajouter un Équipement</h4>
+          </div>
+          <div class="modal-body">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group {% if field.errors %}has-error{% endif %}">
+                    <label class="control-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                    <span class="help-block">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Enregistrer</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                {% if request.user.role == 'STANDARD' %}Mes Équipements Actuels{% else %}Liste des Équipements{% endif %}
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-bordered data-table">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Désignation</th>
+                                <th>Catégorie</th>
+                                <th>État</th>
+                                <th>Disponibilité</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for equipment in equipments %}
+                            <tr>
+                                <td>{{ equipment.reference }}</td>
+                                <td>{{ equipment.designation }}</td>
+                                <td>{{ equipment.category.name|default:"-" }}</td>
+                                <td>
+                                    {% if equipment.status == 'GOOD' %}
+                                        <span class="label label-success">{{ equipment.get_status_display }}</span>
+                                    {% elif equipment.status == 'IN_MAINTENANCE' %}
+                                        <span class="label label-warning">{{ equipment.get_status_display }}</span>
+                                    {% elif equipment.status == 'DEFECTIVE' or equipment.status == 'OUT_OF_SERVICE' %}
+                                        <span class="label label-danger">{{ equipment.get_status_display }}</span>
+                                    {% else %}
+                                        <span class="label label-info">{{ equipment.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if equipment.allocation_type == 'AFFECTABLE' %}
+                                        <span class="label label-primary">{{ equipment.get_allocation_type_display }}</span>
+                                    {% elif equipment.allocation_type == 'AFFECTE' %}
+                                        <span class="label label-default">{{ equipment.get_allocation_type_display }}</span>
+                                    {% else %}
+                                        <span class="label label-info">{{ equipment.get_allocation_type_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'equipment_detail' equipment.pk %}" class="btn btn-sm btn-primary" title="Détails"><i class="fa fa-eye"></i></a>
+                                    {% if request.user.role in 'STANDARD,TECHNICIAN' %}
+                                    <a href="{% url 'report_breakdown' equipment.pk %}" class="btn btn-sm btn-danger" title="Signaler une panne"><i class="fa fa-warning"></i></a>
+                                    {% endif %}
+                                    {% if request.user.role in 'ADMIN,TECH_MANAGER' %}
+                                    <a href="{% url 'equipment_update' equipment.pk %}" class="btn btn-sm btn-info" title="Modifier"><i class="fa fa-edit"></i></a>
+                                    <a href="{% url 'equipment_delete' equipment.pk %}" class="btn btn-sm btn-danger" title="Supprimer"><i class="fa fa-trash"></i></a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center">Aucun équipement trouvé.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        {% if request.user.role == 'STANDARD' %}
+        <div class="panel panel-info" style="margin-top: 30px;">
+            <div class="panel-heading">
+                Équipements Disponibles (Que vous pouvez demander en affectation)
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-bordered data-table">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Désignation</th>
+                                <th>Catégorie</th>
+                                <th>Disponibilité</th>
+                                <th>Détails</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for available in available_equipments %}
+                            <tr>
+                                <td>{{ available.reference }}</td>
+                                <td>{{ available.designation }}</td>
+                                <td>{{ available.category.name|default:"-" }}</td>
+                                <td>
+                                    <span class="label label-primary">{{ available.get_allocation_type_display }}</span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'equipment_detail' available.pk %}" class="btn btn-sm btn-primary"><i class="fa fa-eye"></i> Voir les caractéristiques</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center">Aucun équipement disponible pour le moment.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        {% if show_modal %}
+        $('#addEquipmentModal').modal('show');
+        {% endif %}
+    });
+</script>
+{% endblock %}

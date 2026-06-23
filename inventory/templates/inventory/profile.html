@@ -1,0 +1,157 @@
+{% extends 'inventory/base.html' %}
+
+{% block page_title %}Mon Profil{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title"><i class="fa fa-user"></i> Fiche Utilisateur</h3>
+            </div>
+            <div class="panel-body text-center">
+                {% if request.user.profile_picture %}
+                <img src="{{ request.user.profile_picture.url }}" alt="Avatar" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 20px;">
+                {% else %}
+                <i class="fa fa-user-circle fa-5x text-primary" style="margin-bottom: 20px;"></i>
+                {% endif %}
+                <h4>{{ request.user.username }}</h4>
+                <p class="text-muted">{{ request.user.get_role_display }}</p>
+                <hr>
+                <p><strong>Email :</strong> {{ request.user.email|default:"Non renseigné" }}</p>
+                <p><strong>Dernière connexion :</strong> {{ request.user.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</p>
+                
+                <hr>
+                <button type="button" class="btn btn-primary btn-block" data-toggle="modal" data-target="#infoModal">Modifier mes infos</button>
+                <button type="button" class="btn btn-warning btn-block" data-toggle="modal" data-target="#passwordModal">Changer de mot de passe</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#assignments" aria-controls="assignments" role="tab" data-toggle="tab">Historique de mes affectations</a></li>
+            <li role="presentation"><a href="#maintenances" aria-controls="maintenances" role="tab" data-toggle="tab">Pannes signalées</a></li>
+        </ul>
+
+        <div class="tab-content" style="padding-top: 15px;">
+            <!-- Affectations -->
+            <div role="tabpanel" class="tab-pane active" id="assignments">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date d'affectation</th>
+                                        <th>Matériel</th>
+                                        <th>Type</th>
+                                        <th>Retourné le</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for assignment in assignments %}
+                                    <tr>
+                                        <td>{{ assignment.assignment_date|date:"d/m/Y" }}</td>
+                                        <td><a href="{% url 'equipment_detail' assignment.equipment.pk %}">{{ assignment.equipment.designation }}</a></td>
+                                        <td>
+                                            {% if assignment.return_date %}
+                                                Temporaire
+                                            {% else %}
+                                                <span class="label label-success">En cours (Définitif)</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ assignment.return_date|date:"d/m/Y"|default:"-" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Maintenances -->
+            <div role="tabpanel" class="tab-pane" id="maintenances">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Matériel</th>
+                                        <th>Type</th>
+                                        <th>Description</th>
+                                        <th>Réparé le</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for m in maintenances %}
+                                    <tr>
+                                        <td><a href="{% url 'equipment_detail' m.equipment.pk %}">{{ m.equipment.designation }}</a></td>
+                                        <td>
+                                            {% if m.maintenance_type == 'PREVENTIVE' %}
+                                                <span class="label label-info">Préventive</span>
+                                            {% else %}
+                                                <span class="label label-danger">Corrective</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ m.description|truncatechars:50 }}</td>
+                                        <td>{{ m.date_executed|date:"d/m/Y"|default:"En attente" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Modif Infos -->
+<div class="modal fade" id="infoModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-header">
+          <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+          <h4 class="modal-title">Modifier mes informations</h4>
+        </div>
+        <div class="modal-body">
+            {{ info_form.as_p }}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+          <button type="submit" name="update_info" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Modif Mot de passe -->
+<div class="modal fade" id="passwordModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <form method="post">
+        {% csrf_token %}
+        <div class="modal-header">
+          <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+          <h4 class="modal-title">Changer mon mot de passe</h4>
+        </div>
+        <div class="modal-body">
+            {{ password_form.as_p }}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+          <button type="submit" name="update_password" class="btn btn-warning">Mettre à jour</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

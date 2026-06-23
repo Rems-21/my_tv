@@ -1,0 +1,113 @@
+{% extends 'inventory/base.html' %}
+
+{% block page_title %}Profil Utilisateur : {{ user_obj.username }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 margin-bottom-30">
+        <a href="{% url 'user_list' %}" class="btn btn-default"><i class="fa fa-arrow-left"></i> Retour à la liste</a>
+        <a href="{% url 'user_update' user_obj.pk %}" class="btn btn-info"><i class="fa fa-edit"></i> Modifier l'utilisateur</a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Colonne des informations principales -->
+    <div class="col-md-4">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Informations du compte</div>
+            <div class="panel-body">
+                <div class="text-center margin-bottom-20">
+                    <i class="fa fa-user-circle fa-5x text-muted"></i>
+                    <h3 style="margin-top:10px;">{{ user_obj.get_full_name|default:user_obj.username }}</h3>
+                    <p>
+                        {% if user_obj.role == 'ADMIN' %}
+                            <span class="label label-danger">{{ user_obj.get_role_display }}</span>
+                        {% elif user_obj.role == 'TECH_MANAGER' %}
+                            <span class="label label-warning">{{ user_obj.get_role_display }}</span>
+                        {% elif user_obj.role == 'TECHNICIAN' %}
+                            <span class="label label-info">{{ user_obj.get_role_display }}</span>
+                        {% else %}
+                            <span class="label label-success">{{ user_obj.get_role_display }}</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="table-responsive">
+<table class="table table-user-information">
+                    <tbody>
+                        <tr>
+                            <td><strong>Nom d'utilisateur :</strong></td>
+                            <td>{{ user_obj.username }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Prénom :</strong></td>
+                            <td>{{ user_obj.first_name|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Nom :</strong></td>
+                            <td>{{ user_obj.last_name|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Email :</strong></td>
+                            <td>{{ user_obj.email|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Dernière connexion :</strong></td>
+                            <td>{{ user_obj.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Date d'inscription :</strong></td>
+                            <td>{{ user_obj.date_joined|date:"d/m/Y" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Colonne de l'historique -->
+    <div class="col-md-8">
+        <div class="panel panel-default">
+            <div class="panel-heading">Équipements affectés à cet utilisateur</div>
+            <div class="panel-body">
+                <div class="table-responsive">
+<table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Équipement</th>
+                            <th>Service</th>
+                            <th>Date d'affectation</th>
+                            <th>Statut du prêt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assignment in assignments %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'equipment_detail' assignment.equipment.pk %}">
+                                    {{ assignment.equipment.designation }} ({{ assignment.equipment.reference }})
+                                </a>
+                            </td>
+                            <td>{{ assignment.department }}</td>
+                            <td>{{ assignment.assignment_date|date:"d/m/Y" }}</td>
+                            <td>
+                                {% if assignment.return_date %}
+                                    <span class="label label-warning">Jusqu'au {{ assignment.return_date|date:"d/m/Y" }}</span>
+                                {% else %}
+                                    <span class="label label-success">Définitif</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center">Aucun équipement actuellement affecté.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

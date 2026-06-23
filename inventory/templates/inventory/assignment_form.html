@@ -1,0 +1,36 @@
+{% extends 'inventory/base.html' %}
+
+{% block page_title %}{{ action }} une Affectation{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 col-md-offset-2">
+        <div class="panel panel-primary">
+            <div class="panel-heading">{{ action }} une Affectation</div>
+            <div class="panel-body">
+                <form method="post" action="">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                    <div class="form-group {% if field.errors %}has-error{% endif %}">
+                        <label class="control-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <p class="help-block"><small>{{ field.help_text }}</small></p>
+                        {% endif %}
+                        {% for error in field.errors %}
+                        <span class="help-block">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+
+                    <div class="form-group text-right mt-4">
+                        <a href="{% url 'assignment_list' %}" class="btn btn-default">Annuler</a>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

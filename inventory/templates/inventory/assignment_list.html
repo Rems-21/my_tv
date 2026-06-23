@@ -1,0 +1,116 @@
+{% extends 'inventory/base.html' %}
+
+{% block page_title %}Affectations{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 margin-bottom-30">
+        {% if request.user.role in 'ADMIN,TECH_MANAGER,TECHNICIAN' %}
+        <button type="button" class="btn btn-success" data-toggle="modal" data-target="#addAssignmentModal">
+            <i class="fa fa-plus"></i> Nouvelle Affectation
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Ajout Affectation -->
+<div class="modal fade" id="addAssignmentModal" tabindex="-1" role="dialog" aria-labelledby="addAssignmentModalLabel">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <form method="post" action="{% url 'assignment_list' %}">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <h4 class="modal-title" id="addAssignmentModalLabel">Nouvelle Affectation</h4>
+          </div>
+          <div class="modal-body">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group {% if field.errors %}has-error{% endif %}">
+                    <label class="control-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                    <span class="help-block">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Enregistrer</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Historique des Affectations</div>
+            <div class="panel-body">
+                <div class="table-responsive">
+<table class="table table-striped table-hover table-bordered data-table">
+                    <thead>
+                        <tr>
+                            <th>Matériel</th>
+                            <th>Utilisateur</th>
+                            <th>Service</th>
+                            <th>Date d'affectation</th>
+                            <th>Type de prêt</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assignment in assignments %}
+                        <tr>
+                            <td>{{ assignment.equipment.designation }} ({{ assignment.equipment.reference }})</td>
+                            <td>{{ assignment.user.username }}</td>
+                            <td>{{ assignment.department }}</td>
+                            <td>{{ assignment.assignment_date|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {% if assignment.is_definitive %}
+                                    <span class="label label-success">Matériel de travail (Définitif)</span>
+                                {% elif assignment.return_date %}
+                                    <span class="label label-default">Retourné le : {{ assignment.return_date|date:"d/m/Y" }}</span>
+                                {% else %}
+                                    <span class="label label-warning">Temporaire (En cours)</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if request.user.role in 'ADMIN,TECH_MANAGER,TECHNICIAN' %}
+                                {% if not assignment.return_date and not assignment.is_definitive %}
+                                <form method="post" action="{% url 'assignment_return' assignment.pk %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success" title="Marquer comme retourné"><i class="fa fa-undo"></i></button>
+                                </form>
+                                {% endif %}
+                                <a href="{% url 'assignment_update' assignment.pk %}" class="btn btn-sm btn-info" title="Modifier"><i class="fa fa-edit"></i></a>
+                                <a href="{% url 'assignment_delete' assignment.pk %}" class="btn btn-sm btn-danger" title="Supprimer"><i class="fa fa-trash"></i></a>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">Aucune affectation enregistrée.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        {% if show_modal %}
+        $('#addAssignmentModal').modal('show');
+        {% endif %}
+    });
+</script>
+{% endblock %}

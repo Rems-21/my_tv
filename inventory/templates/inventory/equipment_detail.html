@@ -1,0 +1,240 @@
+{% extends 'inventory/base.html' %}
+
+{% block page_title %}Détails de l'Équipement: {{ equipment.reference }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 margin-bottom-30">
+        <a href="{% url 'equipment_list' %}" class="btn btn-default"><i class="fa fa-arrow-left"></i> Retour à la liste</a>
+        {% if request.user.role in 'ADMIN,TECH_MANAGER,TECHNICIAN' %}
+        <a href="{% url 'equipment_update' equipment.pk %}" class="btn btn-info"><i class="fa fa-edit"></i> Modifier cet équipement</a>
+        {% endif %}
+        {% if request.user.role == 'STANDARD' and equipment.status == 'GOOD' %}
+        <a href="{% url 'report_breakdown' equipment.pk %}" class="btn btn-danger"><i class="fa fa-warning"></i> Signaler une panne</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <!-- Colonne des informations principales -->
+    <div class="col-md-5">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Fiche d'Identité</div>
+            <div class="panel-body">
+                <div class="table-responsive">
+<table class="table table-user-information">
+                    <tbody>
+                        <tr>
+                            <td><strong>Référence :</strong></td>
+                            <td>{{ equipment.reference }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Désignation :</strong></td>
+                            <td>{{ equipment.designation }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Catégorie :</strong></td>
+                            <td>{{ equipment.category.name|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Marque :</strong></td>
+                            <td>{{ equipment.brand|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Modèle :</strong></td>
+                            <td>{{ equipment.model_name|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Numéro de série :</strong></td>
+                            <td>{{ equipment.serial_number|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>État actuel :</strong></td>
+                            <td>
+                                {% if equipment.status == 'AVAILABLE' %}
+                                    <span class="label label-success">{{ equipment.get_status_display }}</span>
+                                {% elif equipment.status == 'IN_MAINTENANCE' %}
+                                    <span class="label label-warning">{{ equipment.get_status_display }}</span>
+                                {% elif equipment.status == 'OUT_OF_SERVICE' %}
+                                    <span class="label label-danger">{{ equipment.get_status_display }}</span>
+                                {% else %}
+                                    <span class="label label-info">{{ equipment.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Date d'acquisition :</strong></td>
+                            <td>{{ equipment.acquisition_date|date:"d/m/Y"|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Valeur d'acquisition :</strong></td>
+                            <td>{{ equipment.acquisition_value|default:"-" }} FCFA</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Localisation :</strong></td>
+                            <td>{{ equipment.location|default:"-" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+</div>
+            </div>
+        </div>
+
+        {% if equipment.specifications %}
+        <div class="panel panel-info">
+            <div class="panel-heading">Caractéristiques Techniques</div>
+            <div class="panel-body">
+                <pre style="background:none; border:none; padding:0; font-family:inherit;">{{ equipment.specifications }}</pre>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Colonne de l'historique -->
+    <div class="col-md-7">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#assignments" aria-controls="assignments" role="tab" data-toggle="tab">Affectations</a></li>
+            <li role="presentation"><a href="#maintenance" aria-controls="maintenance" role="tab" data-toggle="tab">Maintenances</a></li>
+        </ul>
+
+        <div class="tab-content" style="padding-top: 15px;">
+            <!-- Historique des Affectations -->
+            <div role="tabpanel" class="tab-pane active" id="assignments">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+<table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Utilisateur</th>
+                                    <th>Service</th>
+                                    <th>Type / Fin</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for assignment in assignments %}
+                                <tr>
+                                    <td>{{ assignment.assignment_date|date:"d/m/Y" }}</td>
+                                    <td>{{ assignment.user.username }}</td>
+                                    <td>{{ assignment.department }}</td>
+                                    <td>
+                                        {% if assignment.is_definitive %}
+                                            <span class="label label-success">Définitif</span>
+                                        {% elif assignment.return_date %}
+                                            Retourné le {{ assignment.return_date|date:"d/m/Y" }}
+                                        {% else %}
+                                            Temporaire (En cours)
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">Aucun historique d'affectation.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historique des Maintenances -->
+            <div role="tabpanel" class="tab-pane" id="maintenance">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+<table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Responsable</th>
+                                    <th>Type</th>
+                                    <th>Durée</th>
+                                    <th>Coût</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for m in maintenances %}
+                                <tr>
+                                    <td>{{ m.date_planned|date:"d/m/Y"|default:"-" }}</td>
+                                    <td>{{ m.date_executed|date:"d/m/Y"|default:"-" }}</td>
+                                    <td>
+                                        {% if m.maintenance_type == 'PREVENTIVE' %}
+                                            <span class="label label-info">Préventive</span>
+                                        {% else %}
+                                            <span class="label label-danger">Corrective</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ m.duration_hours|default:"-" }} h</td>
+                                    <td>{{ m.cost }} FCFA</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="5" style="border-top:none; padding-top:0;">
+                                        <small class="text-muted">Détails : {{ m.description }}</small>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">Aucun historique de maintenance.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+</div>
+                    </div>
+                </div>
+                
+                <!-- Graphique d'évolution des coûts de maintenance -->
+                <div class="panel panel-default">
+                    <div class="panel-heading">Évolution des coûts de maintenance</div>
+                    <div class="panel-body">
+                        <canvas id="equipmentChart" height="100"></canvas>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var chartData = {{ chart_data|safe }};
+    
+    if(chartData.labels.length > 0) {
+        var ctx = document.getElementById("equipmentChart").getContext("2d");
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartData.labels,
+                datasets: [{
+                    label: "Coût de l'intervention (FCFA)",
+                    data: chartData.data,
+                    backgroundColor: "rgba(52, 152, 219, 0.2)",
+                    borderColor: "rgba(52, 152, 219, 1)",
+                    borderWidth: 2,
+                    pointBackgroundColor: "rgba(52, 152, 219, 1)",
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    } else {
+        document.getElementById("equipmentChart").outerHTML = "<p class='text-center text-muted' style='margin-top:20px;'>Pas assez de données pour générer une courbe.</p>";
+    }
+});
+</script>
+{% endblock %}

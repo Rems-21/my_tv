@@ -1,0 +1,120 @@
+{% extends 'inventory/base.html' %}
+
+{% block page_title %}Tableau de Bord{% endblock %}
+
+{% block content %}
+<h1>Tableau de Bord</h1>
+<p>Aperçu en temps réel du parc matériel électronique de MyTV Channel.</p>
+
+<div class="row margin-bottom-30">
+        <div class="col-md-3 col-sm-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-xs-3"><i class="fa fa-desktop fa-5x"></i></div>
+                        <div class="col-xs-9 text-right">
+                            <div class="huge" style="font-size: 40px; font-weight: bold;">{{ total_equipments }}</div>
+                            <div>{% if request.user.role == 'STANDARD' %}Mes Équipements{% else %}Total Équipements{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="panel panel-success">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-xs-3"><i class="fa fa-exchange fa-5x"></i></div>
+                        <div class="col-xs-9 text-right">
+                            <div class="huge" style="font-size: 40px; font-weight: bold;">{{ total_assignments }}</div>
+                            <div>{% if request.user.role == 'STANDARD' %}Mes Affectations{% else %}Affectations en cours{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="panel panel-warning">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-xs-3"><i class="fa fa-wrench fa-5x"></i></div>
+                        <div class="col-xs-9 text-right">
+                            <div class="huge" style="font-size: 40px; font-weight: bold;">{{ total_maintenances }}</div>
+                            <div>{% if request.user.role == 'STANDARD' %}Pannes Signalées{% else %}Maintenances totales{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'profile' %}" style="text-decoration: none; color: inherit;">
+                <div class="panel panel-danger">
+                    <div class="panel-heading">
+                        <div class="row">
+                            <div class="col-xs-3"><i class="fa fa-user fa-5x"></i></div>
+                            <div class="col-xs-9 text-right">
+                                <div class="huge" style="font-size: 40px; font-weight: bold;">{{ total_users }}</div>
+                                <div>{% if request.user.role == 'STANDARD' %}Mon Profil{% else %}Utilisateurs Actifs{% endif %}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+</div>
+
+<div class="tv-panels">
+    <div class="row">
+        <div class="col-md-12 col-sm-12 margin-bottom-30">
+            <div class="panel panel-success">
+                <div class="panel-heading">Évolution du Parc Matériel & Maintenances</div>
+                <div class="panel-body">
+                    <canvas id="tv-line-chart" height="80" width="400"></canvas>
+                </div>
+            </div> 
+        </div>   
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Données réelles envoyées depuis la vue
+    var labelsArray = {{ months_labels_json|safe }};
+    var equipmentsData = {{ equipments_data_json|safe }};
+    var maintenancesData = {{ maintenances_data_json|safe }};
+
+    var lineChartData = {
+      labels : labelsArray,
+      datasets : [
+      {
+        label: "Nouveaux Équipements",
+        fillColor : "rgba(28, 200, 138, 0.2)",
+        strokeColor : "rgba(28, 200, 138, 1)",
+        pointColor : "rgba(28, 200, 138, 1)",
+        pointStrokeColor : "#fff",
+        pointHighlightFill : "#fff",
+        pointHighlightStroke : "rgba(28, 200, 138, 1)",
+        data : equipmentsData
+      },
+      {
+        label: "Interventions Maintenance",
+        fillColor : "rgba(231, 74, 59, 0.2)",
+        strokeColor : "rgba(231, 74, 59, 1)",
+        pointColor : "rgba(231, 74, 59, 1)",
+        pointStrokeColor : "#fff",
+        pointHighlightFill : "#fff",
+        pointHighlightStroke : "rgba(231, 74, 59, 1)",
+        data : maintenancesData
+      }
+      ]
+    }
+
+    $(document).ready(function() {
+      var ctx_line = document.getElementById("tv-line-chart").getContext("2d");
+      window.myLine = new Chart(ctx_line).Line(lineChartData, {
+        responsive: true
+      });
+    });
+</script>
+{% endblock %}

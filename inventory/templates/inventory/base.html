@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>MyTV Channel - Inventaire</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/tv_main.css' %}">
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <!-- DataTables CSS -->
+  <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap.min.css">
+  <style>
+      @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+      body, h1, h2, h3, h4, h5, h6, .navbar-header, .panel-heading, .btn, .table, input, select, textarea {
+          font-family: 'Roboto', sans-serif !important;
+      }
+  </style>
+</head>
+<body>
+  <div class="navbar navbar-inverse" role="navigation">
+      <div class="navbar-header">
+        <div class="logo" style="margin-top: 5px; margin-left: 15px;">
+            <img src="{% static 'images/logo.png' %}" alt="MyTV Channel" style="height: 40px;">
+        </div>
+        <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+          <span class="sr-only">Toggle navigation</span>
+          <span class="icon-bar"></span>
+          <span class="icon-bar"></span>
+          <span class="icon-bar"></span>
+        </button> 
+      </div>   
+      <div class="navbar-right hidden-xs" style="margin-right: 30px; margin-top: 10px;">
+          <a href="{% url 'profile' %}" style="color: white; font-size: 16px; text-decoration: none; display: flex; align-items: center; gap: 10px;">
+              {% if request.user.profile_picture %}
+              <img src="{{ request.user.profile_picture.url }}" alt="Avatar" style="width: 35px; height: 35px; border-radius: 50%; object-fit: cover;">
+              {% else %}
+              <i class="fa fa-user-circle fa-2x"></i>
+              {% endif %}
+              <span style="margin-left: 10px;"><strong>{{ request.user.username }}</strong></span>
+          </a>
+      </div>
+    </div>
+    <div class="template-page-wrapper">
+      <div class="navbar-collapse collapse tv-sidebar">
+        <ul class="tv-sidebar-menu">
+          <li class="active"><a href="{% url 'dashboard' %}"><i class="fa fa-home"></i>Tableau de bord</a></li>
+          <li><a href="{% url 'equipment_list' %}"><i class="fa fa-cubes"></i>{% if request.user.role in 'STANDARD,TECHNICIAN' %}Mes Équipements / Dispos{% else %}Équipements{% endif %}</a></li>
+          {% if request.user.role != 'TECHNICIAN' %}
+          <li><a href="{% url 'assignment_list' %}"><i class="fa fa-exchange"></i>{% if request.user.role == 'STANDARD' %}Mes Affectations{% else %}Affectations{% endif %}</a></li>
+          {% endif %}
+          
+          {% if request.user.role in 'ADMIN,TECH_MANAGER,TECHNICIAN' %}
+          <li><a href="{% url 'maintenance_list' %}"><i class="fa fa-wrench"></i>Maintenances</a></li>
+          {% endif %}
+          
+          {% if request.user.role in 'ADMIN,TECH_MANAGER' %}
+          <li><a href="{% url 'category_list' %}"><i class="fa fa-tags"></i>Catégories</a></li>
+          <li><a href="{% url 'supplier_list' %}"><i class="fa fa-truck"></i>Fournisseurs</a></li>
+          <li><a href="{% url 'reports_dashboard' %}"><i class="fa fa-pie-chart"></i>Rapports & Exports</a></li>
+          {% endif %}
+          
+          {% if request.user.role == 'ADMIN' %}
+          <li><a href="{% url 'user_list' %}"><i class="fa fa-users"></i>Utilisateurs</a></li>
+          {% endif %}
+          
+          <li><a href="javascript:;" data-toggle="modal" data-target="#confirmModal"><i class="fa fa-sign-out"></i>Déconnexion</a></li>
+        </ul>
+      </div>
+
+      <div class="tv-content-wrapper">
+        <div class="tv-content">
+          <ol class="breadcrumb">
+            <li><a href="{% url 'dashboard' %}">Accueil</a></li>
+            <li class="active">{% block page_title %}Overview{% endblock %}</li>
+          </ol>
+          
+          {% block content %}
+          {% endblock %}
+          
+        </div>
+      </div>
+      
+      <!-- Modal Déconnexion -->
+      <div class="modal fade" id="confirmModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Fermer</span></button>
+              <h4 class="modal-title" id="myModalLabel">Voulez-vous vraiment vous déconnecter ?</h4>
+            </div>
+            <div class="modal-footer">
+              <form method="post" action="{% url 'logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary">Oui</button>
+                  <button type="button" class="btn btn-default" data-dismiss="modal">Non</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="tv-footer">
+        <div class="tv-copyright">
+          <p>Copyright &copy; 2026 MyTV Channel</p>
+        </div>
+      </footer>
+    </div>
+
+    <script src="{% static 'js/jquery.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.min.js' %}"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap.min.js"></script>
+    <script>
+      $(document).ready(function() {
+          $('.data-table').DataTable({
+              "language": {
+                  "url": "https://cdn.datatables.net/plug-ins/1.11.5/i18n/fr-FR.json"
+              },
+              "pageLength": 10,
+              "ordering": false // Pour éviter de casser les tris Django
+          });
+      });
+    </script>
+    <script src="{% static 'js/Chart.min.js' %}"></script>
+    <script src="{% static 'js/tv_script.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
